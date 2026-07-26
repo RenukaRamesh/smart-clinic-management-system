@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Find a Doctor — Smart Clinic</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header><h1>Smart Clinic Management System</h1><span>Patient Portal</span></header>
+<main>
+  <h2>Find a Doctor</h2>
+  <label for="searchName">Search by name</label>
+  <input type="text" id="searchName" placeholder="e.g. Dr. Smith">
+  <button id="searchBtn" style="max-width:200px; margin-top:12px;">Search</button>
+
+  <div id="results"></div>
+  <p class="msg" id="msg"></p>
+</main>
+<script src="../assets/js/api.js"></script>
+<script>
+document.getElementById('searchBtn').addEventListener('click', async () => {
+  const name = document.getElementById('searchName').value;
+  const msg = document.getElementById('msg');
+  const results = document.getElementById('results');
+  results.innerHTML = '';
+  try {
+    const doctors = await apiGet('/doctor');
+    const filtered = doctors.filter(d => d.name.toLowerCase().includes(name.toLowerCase()));
+    if (filtered.length === 0) {
+      msg.textContent = 'No doctors found matching that name.';
+      return;
+    }
+    msg.textContent = '';
+    filtered.forEach(d => {
+      const div = document.createElement('div');
+      div.className = 'doctor-card';
+      div.innerHTML = `<strong>${d.name}</strong> — ${d.specialty}<br><small>${d.email} | ${d.phone}</small>`;
+      results.appendChild(div);
+    });
+  } catch (err) {
+    msg.textContent = 'Could not reach server: ' + err;
+    msg.className = 'msg error';
+  }
+});
+</script>
+</body>
+</html>

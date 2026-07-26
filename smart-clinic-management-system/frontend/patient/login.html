@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Patient Login — Smart Clinic</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header><h1>Smart Clinic Management System</h1><span>Patient Portal</span></header>
+<main>
+  <div class="card">
+    <h2>Patient Login</h2>
+    <form id="loginForm">
+      <label for="emailOrPhone">Email or Phone</label>
+      <input type="text" id="emailOrPhone" required>
+      <label for="password">Password</label>
+      <input type="password" id="password" required>
+      <button type="submit">Log In</button>
+    </form>
+    <p class="msg" id="msg"></p>
+    <p style="text-align:center; margin-top:14px;">
+      New here? <a href="signup.html">Sign up</a>
+    </p>
+  </div>
+</main>
+<script src="../assets/js/api.js"></script>
+<script>
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const emailOrPhone = document.getElementById('emailOrPhone').value;
+  const password = document.getElementById('password').value;
+  const msg = document.getElementById('msg');
+  try {
+    const result = await apiPost('/patient/login', { emailOrPhone, password });
+    if (result.success) {
+      localStorage.setItem('patientToken', result.token);
+      localStorage.setItem('patientId', result.patientId);
+      msg.textContent = 'Login successful! Redirecting...';
+      msg.className = 'msg success';
+      window.location.href = 'search-doctor.html';
+    } else {
+      msg.textContent = result.message || 'Login failed';
+      msg.className = 'msg error';
+    }
+  } catch (err) {
+    msg.textContent = 'Could not reach server: ' + err;
+    msg.className = 'msg error';
+  }
+});
+</script>
+</body>
+</html>

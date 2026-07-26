@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>My Appointments — Smart Clinic</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header><h1>Smart Clinic Management System</h1><span>Doctor Portal</span></header>
+<main>
+  <h2>My Appointments</h2>
+  <table id="appointmentsTable">
+    <thead>
+      <tr><th>ID</th><th>Patient</th><th>Date &amp; Time</th><th>Status</th></tr>
+    </thead>
+    <tbody id="appointmentsBody"></tbody>
+  </table>
+  <p class="msg" id="msg"></p>
+</main>
+<script src="../assets/js/api.js"></script>
+<script>
+async function loadAppointments() {
+  const doctorId = localStorage.getItem('doctorId');
+  const date = new Date().toISOString().slice(0, 10);
+  const msg = document.getElementById('msg');
+  try {
+    const appointments = await apiGet(`/appointment/doctor/${doctorId}/${date}`);
+    const tbody = document.getElementById('appointmentsBody');
+    tbody.innerHTML = '';
+    const statusLabels = ['Scheduled', 'Completed', 'Cancelled'];
+    appointments.forEach(a => {
+      const row = document.createElement('tr');
+      row.innerHTML = `<td>${a.id}</td><td>${a.patient.name}</td><td>${a.appointmentTime}</td><td>${statusLabels[a.status]}</td>`;
+      tbody.appendChild(row);
+    });
+    if (appointments.length === 0) {
+      msg.textContent = 'No appointments found for today.';
+    }
+  } catch (err) {
+    msg.textContent = 'Could not reach server: ' + err;
+    msg.className = 'msg error';
+  }
+}
+loadAppointments();
+</script>
+</body>
+</html>
